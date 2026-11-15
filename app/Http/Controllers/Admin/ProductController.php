@@ -15,14 +15,62 @@ use Intervention\Image\Drivers\Gd\Driver;
 use App\Http\Requests\Admin\Product\UpdateRequest;
 use Illuminate\Support\Facades\Log;
 use App\Traits\CloudinaryUploadTrait;
+use App\Services\B2CProductImportService;
 
 
 class ProductController extends Controller
 {
     use CloudinaryUploadTrait;
     public function index(){
-        $products = Product::orderBy('id', 'desc')->paginate(10);
-        return view('admin.product.index', compact('products'));
+        $products = Product::where(function($q) {
+            $q->where('is_b2b', false)->orWhereNull('is_b2b');
+        })->with(['category', 'variants'])->orderBy('id', 'desc')->paginate(10);
+        $categories = Category::orderBy('title', 'asc')->get();
+        return view('admin.product.index', compact('products', 'categories'));
+    }
+
+    public function import(Request $request, B2CProductImportService $importService)
+    {
+        $request->validate([
+            'csv_file' => [
+                'required',
+                'file',
+                'max:10240',
+                function ($attribute, $value, $fail) {
+                    $extension = strtolower($value->getClientOriginalExtension());
+                    if (!in_array($extension, ['csv', 'txt'])) {
+                        $fail('The ' . $attribute . ' must be a CSV file (.csv).');
+                    }
+                },
+            ],
+            'default_stock' => 'nullable|integer|min:0',
+            'default_category_id' => 'nullable|exists:categories,id',
+            'update_stock' => 'nullable',
+        ]);
+
+        try {
+            $file = $request->file('csv_file');
+            $filePath = $file->getRealPath();
+
+            $stats = $importService->import($filePath, [
+                'default_stock' => $request->filled('default_stock') ? (int) $request->input('default_stock') : 100,
+                'update_stock' => $request->has('update_stock') ? (bool) $request->input('update_stock') : true,
+                'default_category_id' => $request->filled('default_category_id') ? (int) $request->input('default_category_id') : null,
+            ]);
+
+            $message = sprintf(
+                'CSV imported successfully: %d created, %d updated, %d skipped across %d rows.',
+                $stats['created'],
+                $stats['updated'],
+                $stats['skipped'],
+                $stats['rows']
+            );
+
+            return redirect()->route('admin.product.index')->with('success', $message);
+        } catch (\Throwable $e) {
+            Log::error('B2C Product CSV Import error: ' . $e->getMessage());
+            return back()->with('error', 'Import failed: ' . $e->getMessage());
+        }
     }
 
     public function create(){
