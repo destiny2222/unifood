@@ -6,6 +6,7 @@ use App\Models\Admin;
 use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Models\User;
+use App\Notifications\JobApplicationConfirmation;
 use App\Notifications\JobApplicationReceived;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -119,6 +120,10 @@ class CareerControllerTest extends TestCase
         Storage::disk('local')->assertExists($application->resume_path);
         Http::assertSent(fn ($request) => $request['response'] === 'valid-token');
         Notification::assertSentTo($admin, JobApplicationReceived::class);
+        Notification::assertSentOnDemand(
+            JobApplicationConfirmation::class,
+            fn ($notification, $channels, $notifiable) => array_key_exists('ada@example.com', $notifiable->routes['mail']),
+        );
     }
 
     public function test_application_goes_only_to_the_careers_address_when_one_is_set(): void

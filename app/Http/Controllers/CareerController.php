@@ -6,6 +6,7 @@ use App\Http\Requests\StoreJobApplicationRequest;
 use App\Models\Admin;
 use App\Models\JobApplication;
 use App\Models\JobListing;
+use App\Notifications\JobApplicationConfirmation;
 use App\Notifications\JobApplicationReceived;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Notification;
@@ -36,7 +37,7 @@ class CareerController extends Controller
     }
 
     /**
-     * Save the application and CV, then email the careers inbox (or every admin when none is set). A mail problem never loses the application.
+     * Save the application and CV, then email the careers inbox (or every admin when none is set) and send the applicant a confirmation. A mail problem never loses the application.
      */
     public function apply(StoreJobApplicationRequest $request, JobListing $jobListing): RedirectResponse
     {
@@ -58,6 +59,13 @@ class CareerController extends Controller
             } else {
                 Notification::send(Admin::all(), $notification);
             }
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+
+        try {
+            Notification::route('mail', [$application->email => $application->fullName()])
+                ->notify(new JobApplicationConfirmation($application));
         } catch (Throwable $exception) {
             report($exception);
         }
