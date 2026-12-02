@@ -148,6 +148,9 @@
                         <a class="nav-link" href="/blog">Blogs</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link" href="{{ route('frontend.careers.index') }}">careers</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link" href="/contact">contact us</a>
                     </li>
                     <li class="nav-item my-2 my-lg-0 ms-lg-2 d-flex justify-content-center align-items-center">
@@ -235,6 +238,7 @@
                                 <li><a href="/">Home</a></li>
                                 <li><a href="/about">About Us</a></li>
                                 <li><a href="/contact">Contact Us</a></li>
+                                <li><a href="{{ route('frontend.careers.index') }}">Careers</a></li>
                                 @auth
                                     <li><a href="/dashboard">Dashboard</a></li>
                                 @else

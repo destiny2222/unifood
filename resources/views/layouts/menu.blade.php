@@ -88,6 +88,28 @@
           </li>
 
           <li class="nav-item">
+               <a class="nav-link menu-arrow" href="#sidebarCareers" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarCareers">
+                    <span class="nav-icon">
+                         <iconify-icon icon="solar:case-round-bold-duotone"></iconify-icon>
+                    </span>
+                    <span class="nav-text"> Careers </span>
+               </a>
+               <div class="collapse" id="sidebarCareers">
+                    <ul class="nav sub-navbar-nav">
+                         <li class="sub-nav-item">
+                              <a class="sub-nav-link" href="{{ route('admin.careers.jobs.index') }}">Job Listings</a>
+                         </li>
+                         <li class="sub-nav-item">
+                              <a class="sub-nav-link" href="{{ route('admin.careers.jobs.create') }}">Add Job</a>
+                         </li>
+                         <li class="sub-nav-item">
+                              <a class="sub-nav-link" href="{{ route('admin.careers.applications.index') }}">Applications</a>
+                         </li>
+                    </ul>
+               </div>
+          </li>
+
+          <li class="nav-item">
                <a class="nav-link menu-arrow" href="#sidebarProducts" data-bs-toggle="collapse" role="button"
                     aria-expanded="false" aria-controls="sidebarProducts">
                     <span class="nav-icon">

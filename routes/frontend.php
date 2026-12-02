@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CareerController;
 use App\Http\Controllers\FrontendController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,3 +26,6 @@ Route::get('/products/category/{categorySlug}', [FrontendController::class, 'pro
      ->name('products.by.category');
 Route::post('/subscribe', [FrontendController::class, 'subscribe'])->name('subscribe');
 Route::post('/chatbot', [FrontendController::class, 'chatbot'])->name('frontend.chatbot');
+Route::get('/careers', [CareerController::class, 'index'])->name('frontend.careers.index');
+Route::get('/careers/{jobListing}', [CareerController::class, 'show'])->name('frontend.careers.show');
+Route::post('/careers/{jobListing}/apply', [CareerController::class, 'apply'])->middleware('throttle:5,1')->name('frontend.careers.apply');

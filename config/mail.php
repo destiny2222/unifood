@@ -115,4 +115,10 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    /*
+    | Where new job applications are emailed. When empty, every admin account is emailed instead.
+    */
+
+    'careers_address' => env('CAREERS_EMAIL'),
+
 ];

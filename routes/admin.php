@@ -5,6 +5,8 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DeliveryAreaController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\HomeController;
+use App\Http\Controllers\Admin\JobApplicationController;
+use App\Http\Controllers\Admin\JobListingController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\PartnerController;
@@ -41,6 +43,20 @@ Route::prefix('admin')->name('admin.')->group(function (){
     Route::middleware('admin.logged_in')->group(function () { 
         Route::get('/dashboard', [ HomeController::class,'index' ])->name('home');
         Route::get('/setting', [ HomeController::class,'settings' ])->name('settings.index');
+
+        // Careers: job listings and applications
+        Route::get('/careers/jobs', [JobListingController::class, 'index'])->name('careers.jobs.index');
+        Route::get('/careers/jobs/create', [JobListingController::class, 'create'])->name('careers.jobs.create');
+        Route::post('/careers/jobs', [JobListingController::class, 'store'])->name('careers.jobs.store');
+        Route::get('/careers/jobs/{jobListing:id}/edit', [JobListingController::class, 'edit'])->name('careers.jobs.edit');
+        Route::put('/careers/jobs/{jobListing:id}', [JobListingController::class, 'update'])->name('careers.jobs.update');
+        Route::delete('/careers/jobs/{jobListing:id}', [JobListingController::class, 'destroy'])->name('careers.jobs.destroy');
+
+        Route::get('/careers/applications', [JobApplicationController::class, 'index'])->name('careers.applications.index');
+        Route::get('/careers/applications/{jobApplication}', [JobApplicationController::class, 'show'])->name('careers.applications.show');
+        Route::put('/careers/applications/{jobApplication}/status', [JobApplicationController::class, 'update'])->name('careers.applications.update');
+        Route::get('/careers/applications/{jobApplication}/resume', [JobApplicationController::class, 'resume'])->name('careers.applications.resume');
+        Route::delete('/careers/applications/{jobApplication}', [JobApplicationController::class, 'destroy'])->name('careers.applications.destroy');
 
         // category
         Route::get('/category/list', [CategoryController::class, 'index'])->name('category.index');
@@ -223,7 +239,7 @@ Route::prefix('admin')->name('admin.')->group(function (){
         Route::delete('/testimonial/{id}/delete', [TestimonialController::class, 'destroy'])->name('testimonial.delete');
         
         // plugin
-        Route::get('/plugin', [PluginController::class, 'index'])->name('plugin.index');
+        Route::get('/plugin', [PluginController::class, 'ivvndex'])->name('plugin.index');
         Route::post('/plugin/store', [PluginController::class, 'store'])->name('plugin.firebase.store');
 
         // term
